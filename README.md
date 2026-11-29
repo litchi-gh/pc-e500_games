@@ -9,6 +9,7 @@ SHARP PC-E500 シリーズ（PC-E500、PC-E500S、PC-E650 など）で動くゲ�
 | 画面 | ゲーム | 内容 |
 |---|---|---|
 | <img src="Assembler/PokeRacer/screens/seaside.png" alt="ポケレーサー" width="480"> | [ポケレーサー](Assembler/PokeRacer/README.md) | 後ろから見た道を走るレース<br>車 3 台、8 ステージ、アイテム<br>コースの図 |
+| <img src="Assembler/KamiHikou/screens/flight.png" alt="神飛行" width="480"> | [神飛行 - KAMIHIKOU -](Assembler/KamiHikou/README.md) | ワイヤーフレームのトンネルを紙飛行機で飛ぶ疑似 3D<br>4 ステージ、Y 字の分かれ道、リング、横風<br>難易度 3 段階 |
 | <img src="images/ninebox.png" alt="ナインボックス" width="480"> | [ナインボックス](Assembler/NineBox/README.md) | 3 × 3 のマスを埋めて消すパズル |
 | <img src="images/starcatch.png" alt="スターキャッチ" width="480"> | [スターキャッチ](Assembler/StarCatch/README.md) | 敵をよけて星を取る |
 | <img src="images/meteor.png" alt="メテオ" width="480"> | [メテオ](Assembler/Meteor/README.md) | 飛んでくる隕石を撃つ |
@@ -26,7 +27,7 @@ SHARP PC-E500 シリーズ（PC-E500、PC-E500S、PC-E650 など）で動くゲ�
 | したいこと | 方法 |
 |---|---|
 | エミュレータで遊ぶ | VS Code に拡張機能「PC-E500 開発ツール」を入れ、このフォルダを開き、`.asm` か `.BAS` を開いて `F5` |
-| 実機で遊ぶ | 機械語のゲームは BIN を、BASIC のゲームは `.BAS` を送る（[実機へ送る](https://github.com/litchi-gh/pc-e500_tools/blob/main/docs/manual/14_TRANSFER.md)）。ポケレーサーとナインボックスは BIN 付き。スターキャッチとメテオは `e500 bin 名前.asm`（VS Code では「PC-E500: BIN を作成」）で作る。機械語エリアを確保する行、`LOAD M`、`CALL` の行は `e500 bin` が表示する |
+| 実機で遊ぶ | 機械語のゲームは BIN を、BASIC のゲームは `.BAS` を送る（[実機へ送る](https://github.com/litchi-gh/pc-e500_tools/blob/main/docs/manual/14_TRANSFER.md)）。ポケレーサー、神飛行、ナインボックスは BIN 付き。スターキャッチとメテオは `e500 bin 名前.asm`（VS Code では「PC-E500: BIN を作成」）で作る。機械語エリアを確保する行、`LOAD M`、`CALL` の行は `e500 bin` が表示する |
 | テストを流す | コマンド `e500` で `e500 test .`（機械語のゲームにテストが付いています） |
 
 `.asm` が使う INCLUDE ファイル（`game.inc`、`screen.inc` など）は、拡張機能とコマンド `e500` に入っています。拡張機能の入れ方は [pc-e500_tools のインストール](https://github.com/litchi-gh/pc-e500_tools/blob/main/docs/manual/02_INSTALL.md)にあります。
