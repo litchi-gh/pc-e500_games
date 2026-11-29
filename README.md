@@ -6,21 +6,20 @@ SHARP PC-E500 シリーズ（PC-E500、PC-E500S、PC-E650 など）で動くゲ�
 
 ## 機械語
 
-| 画面 | ゲーム | 内容 | 大きさ |
-|---|---|---|---|
-| ![ポケレーサー](Assembler/PokeRacer/screens/seaside.png) | [ポケレーサー](Assembler/PokeRacer/README.md) | 後ろから見た道を走るレースゲーム。車 3 台、8 ステージ、アイテム、コースの図。RAM 32 KB 以上 | 26,469 バイト |
-| ![ナインボックス](images/ninebox.png) | [ナインボックス](Assembler/NineBox/README.md) | 3 × 3 のマスを埋めて消すパズル | 9,336 バイト |
-| ![スターキャッチ](images/starcatch.png) | [スターキャッチ](Assembler/StarCatch/README.md) | 敵をよけて星を取る | 約 5 KB |
-| ![メテオ](images/meteor.png) | [メテオ](Assembler/Meteor/README.md) | 飛んでくる隕石を撃つ | 約 5 KB |
+| 画面 | ゲーム | 内容 |
+|---|---|---|
+| <img src="Assembler/PokeRacer/screens/seaside.png" alt="ポケレーサー" width="480"> | [ポケレーサー](Assembler/PokeRacer/README.md) | 後ろから見た道を走るレース<br>車 3 台、8 ステージ、アイテム<br>コースの図 |
+| <img src="images/ninebox.png" alt="ナインボックス" width="480"> | [ナインボックス](Assembler/NineBox/README.md) | 3 × 3 のマスを埋めて消すパズル |
+| <img src="images/starcatch.png" alt="スターキャッチ" width="480"> | [スターキャッチ](Assembler/StarCatch/README.md) | 敵をよけて星を取る |
+| <img src="images/meteor.png" alt="メテオ" width="480"> | [メテオ](Assembler/Meteor/README.md) | 飛んでくる隕石を撃つ |
 
 ## BASIC
 
 | 画面 | ゲーム | 内容 |
 |---|---|---|
-| ![スターランナー](images/starrun.png) | [スターランナー](BASIC/StarRunner/README.md) | 流れてくる隕石をよけながら進む |
-| ![数当て](images/highlow.png) | [数当て](BASIC/HighLow/README.md) | 1〜100 の数を当てる |
-| ![反応速度](images/reflex.png) | [反応速度](BASIC/Reflex/README.md) | 音が鳴ったら、すぐに SPACE を押す |
-| ![歩く人](images/walker.png) | [歩く人](BASIC/Walker/README.md) | テンキーで人を動かす |
+| <img src="images/starrun.png" alt="スターランナー" width="480"> | [スターランナー](BASIC/StarRunner/README.md) | 流れてくる隕石をよけながら進む |
+| <img src="images/highlow.png" alt="数当て" width="480"> | [数当て](BASIC/HighLow/README.md) | 1〜100 の数を当てる |
+| <img src="images/reflex.png" alt="反応速度" width="480"> | [反応速度](BASIC/Reflex/README.md) | 音が鳴ったら、すぐに SPACE を押す |
 
 ## 遊び方
 
