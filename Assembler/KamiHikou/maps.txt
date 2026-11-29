@@ -1,0 +1,537 @@
+# KAMIHIKOU のマップ。python make_data.py で maps.inc に変える。
+#
+# stage 番号 "名前" "副題" speed 速さ
+#   速さ: 16 ミリ秒に進む量（1 マス = 128。8 で 1 秒に約 3.9 マス）
+#
+# seg 名前 長さ 横 縦 つぎ [向き 行き先 種類]
+#   長さ: マスの数（3〜250）
+#   横: 左右のカーブ（- 左、+ 右）。縦: 上下のカーブ（- 上る、+ 下る）。-16〜16 くらい
+#       上る坂は「縦 - の seg」の後に「縦 + の seg」を同じ長さで置くと、元の向きに戻る
+#   つぎ: この seg の先の seg 名、DEAD（行き止まり）、GOAL（出口）
+#   分かれ道: seg の終わりでトンネルが Y 字に二股に分かれる。向きの側（L 左、R 右、U 上、D 下）が
+#       「行き先」、反対の側が「つぎ」。分かれ目の柱のどちら側にいるかで決まる（柱に当たるとダメージ）
+#   種類: main（行き先が正しい道）、secret（行き先は裏ルート）、death（行き先は行き止まりへ続く）
+#   二股の先の seg は、互いに離れる向きへゆるく曲がって始めると、Y 字に見える（左の先は 横 -、右の先は 横 + など）
+#   最初の seg がスタート。案内の矢印は、正しい道の側を指す（make_data.py が決める）。
+#
+# ring seg名 マス [x y]           リング（輪）。内側を通ると得点、ダメージとパワーが少し戻る。外れると何もない
+#                                  x、y: -120〜120（輪の中心。省くと真ん中）。裏ルートのものは点が高い
+# item seg名 マス 種類 x y         種類: tape（ダメージを回復）、
+#                                  wind（追い風）、map（矢印が早く出る）
+#                                  x、y: -160〜160（0 が真ん中。x は + が右、y は + が下）
+# block seg名 マス 種類           種類: top、bottom、left、right（半分をふさぐ板）、
+#                                  hbar（真ん中の横棒）、vbar（真ん中の縦棒）
+# crosswind seg名 向き            横風の区間。seg の間ずっと、向き（L 左、R 右）へ流される
+#   同じ seg の同じマスには、物を 1 つだけ置く
+
+# ======================================================================
+stage 1 "PAPER HALL" "FIRST FLIGHT" speed 8
+seg a1   14   0   0  a2
+seg a2   9   -6   0  a3
+seg a3   9    6   0  a4
+seg a4   12   0   0  a5      L  x1  death
+seg a5   8    5   0  a6
+seg a6   8   -5   0  a7
+seg a7   9    0  -5  a8
+seg a8   9    0   5  a9
+seg a9   12   0   0  x2      R  b1  main
+seg b1   8    5   0  b2
+seg b2   9   -5   0  b3
+seg b3   16   0   0  b4      U  s1  secret
+seg b4   6    0   4  b5
+seg b5   6    0  -4  b6
+seg b6   12   8   0  b7
+seg b7   12  -8   0  b8
+seg b8   12   0   0  x3      L  c1  main
+seg c1   8   -5   0  c2
+seg c2   9    5   0  c3
+seg c3   12   0   4  c4
+seg c4   12   0  -4  c5
+seg c5   12   0   0  c6      D  x4  death
+seg c6   8    0  -4  c7
+seg c7   8    0   4  c8
+seg c8   14   6   0  c9
+seg c9   14  -6   0  GOAL
+seg s1   8    0  -5  s2
+seg s2   16   0   5  s3
+seg s3   12   0   0  b6
+seg x1   8   -5   0  x1b
+seg x1b  12   0   0  DEAD
+seg x2   8   -5   0  x2b
+seg x2b  11   0   0  DEAD
+seg x3   8    5   0  x3b
+seg x3b  11   0   0  DEAD
+seg x4   8    0   5  x4b
+seg x4b  9    0   0  DEAD
+
+crosswind c3   R
+
+ring a3   7     0    0
+ring b2   6    70    0
+ring c3   9    70  -30
+ring s2   10    0  -50
+item a2  6  tape  -80   0
+ring a7   6     0  -40
+item b6  8  wind   60   0
+item c4  10 map     0 -60
+ring s1   6     0  -50
+item x1b 6  tape    0   0
+
+# ======================================================================
+
+# 板（道に沿って 5〜7 マスおき。上と横棒は、下へよけるのに時間がかかるので少なめ。
+#    分かれ道のある seg の最後の 7 マスには置かない）
+block a1   3  right
+block a1   9  bottom
+block a2   3  right
+block a3   3  bottom
+block a4   3  vbar
+block a5   3  vbar
+block a6   3  bottom
+block a7   3  vbar
+block a7   8  bottom
+block a8   3  hbar
+block a8   8  right
+block a9   3  vbar
+block b1   3  top
+block b2   3  bottom
+block b3   3  vbar
+block b4   3  right
+block b5   3  top
+block b6   3  vbar
+block b7   3  bottom
+block b7   8  top
+block b8   3  left
+block c1   3  top
+block c2   3  right
+block c3   3  left
+block c4   3  bottom
+block c5   3  bottom
+block c6   3  bottom
+block c7   3  hbar
+block c8   3  right
+block c8   9  left
+block c9   3  vbar
+block c9   9  bottom
+block s1   3  left
+block s2   3  bottom
+block s2   8  right
+block s2   14 vbar
+block s3   3  left
+block s3   10 bottom
+block x1   3  bottom
+block x1b  3  right
+block x1b  11 left
+block x2   3  vbar
+block x2b  3  vbar
+block x3   3  left
+block x3b  3  right
+block x4   3  left
+block x4b  3  bottom
+
+stage 2 "CLOUD STAIRS" "UP AND DOWN" speed 9
+seg a1   16   0   0  a2
+seg a2   11   0  -6  a3
+seg a3   11   0   6  a4
+seg a4   13   5   0  x1      U  b1  main
+seg b1   9    0  -6  b2
+seg b2   9    0   6  b3
+seg b3   14  -6   0  b4
+seg b4   13   6   0  b5      D  x2  death
+seg b5   8    0  -4  b6
+seg b6   11   0   4  b7
+seg b7   14   0   0  b8      R  s1  secret
+seg b8   8   -4  -6  b9
+seg b9   11   4   6  b10
+seg b10  13   0   0  c1      L  x3  death
+seg c1   8    5   0  c2
+seg c2   14  -5   0  c3
+seg c3   13   0   0  x4      D  c4  main
+seg c4   9    0   7  c5
+seg c5   9    0  -7  c6
+seg c6   16   7   0  c7
+seg c7   16  -7   0  c8      U  x5  death
+seg c8   9    0   5  c9
+seg c9   9    0  -5  c10
+seg c10  11   0  -6  c11
+seg c11  11   0   6  c12
+seg c12  19   0   0  GOAL
+seg s1   9    6   0  s2
+seg s2   13  -6   0  s3
+seg s3   14   0   0  c1
+seg x1   8    0   5  x1b
+seg x1b  11   0   0  DEAD
+seg x2   9    0   6  x2b
+seg x2b  11   0   0  DEAD
+seg x3   9   -6   0  x3b
+seg x3b  9    0   0  DEAD
+seg x4   8    0  -5  x4b
+seg x4b  9    0   0  DEAD
+seg x5   9    0  -6  x5b
+seg x5b  9    0   0  DEAD
+
+crosswind c6   L
+crosswind c12  R
+
+ring a3   6   -60  -40
+ring b3   8    60    0
+ring b6   6     0   50
+ring c6   10  -50  -40
+ring s2   8     0    0
+ring a2   6     0   50
+ring b2   4     0   50
+item b5  6  tape    0   0
+ring b8   6     0   50
+item c5  6  wind    0 -40
+ring c10  6     0  -40
+item s1  6  map    60   0
+item s3  8  tape    0   0
+
+# ======================================================================
+
+# 板（道に沿って 5〜7 マスおき。上と横棒は、下へよけるのに時間がかかるので少なめ。
+#    分かれ道のある seg の最後の 7 マスには置かない）
+block a1   3  right
+block a1   8  top
+block a1   13 left
+block a2   3  left
+block a2   8  right
+block a3   3  right
+block a3   8  bottom
+block a4   3  top
+block b1   3  right
+block b3   3  right
+block b4   3  top
+block b5   3  right
+block b6   3  vbar
+block b6   10 left
+block b7   3  bottom
+block b8   3  top
+block b9   3  vbar
+block b9   8  bottom
+block b10  3  right
+block c1   3  bottom
+block c2   3  bottom
+block c2   8  right
+block c3   3  left
+block c4   3  left
+block c4   8  bottom
+block c5   3  vbar
+block c6   3  left
+block c6   15 vbar
+block c7   3  bottom
+block c8   3  right
+block c9   3  hbar
+block c9   8  right
+block c10  3  left
+block c10  8  bottom
+block c11  3  vbar
+block c11  8  right
+block c12  3  right
+block c12  8  left
+block c12  15 right
+block s1   3  bottom
+block s2   3  vbar
+block s3   3  bottom
+block s3   10 right
+block x1   3  top
+block x1b  3  bottom
+block x2   3  bottom
+block x2   8  left
+block x2b  3  hbar
+block x3   3  vbar
+block x3b  3  right
+block x4   3  left
+block x4b  3  bottom
+block x5   3  vbar
+block x5b  3  hbar
+
+stage 3 "WIND TUNNEL" "TWIST AND TURN" speed 10
+seg a1   20   0   0  a2
+seg a2   12  10   0  a3
+seg a3   12 -10   0  a4
+seg a4   11   0   0  x1      R  b1  main
+seg b1   9    8   0  b2
+seg b2   12  -6   0  b3
+seg b3   11   6  -4  b4
+seg b4   11  -6   4  b5      L  s1  secret
+seg b5   8    5   0  b6
+seg b6   10  -5   0  b7      U  x2  death
+seg b7   12   0   4  b8
+seg b8   12   0  -4  b9
+seg b9   11   0   0  x3      L  c1  main
+seg c1   9   -8   0  c2
+seg c2   16   9   0  c3
+seg c3   16  -9   0  c4
+seg c4   11   0   0  c5      R  x4  death
+seg c5   11  -5  -6  c6
+seg c6   11   5   6  c7
+seg c7   11   0   0  x5      D  d1  main
+seg d1   12   0   7  d2
+seg d2   12   0  -7  d3
+seg d3   12   7   0  d4
+seg d4   12  -7   0  d5      L  x6  death
+seg d5   16  10   0  d6
+seg d6   16 -10   0  d7
+seg d7   23   0   0  GOAL
+seg s1   9   -8   0  s2
+seg s2   11   8   0  s3
+seg s3   11   0   0  b9
+seg x1   8   -5   0  x1b
+seg x1b  9    0   0  DEAD
+seg x2   8    0  -5  x2b
+seg x2b  8    0   0  DEAD
+seg x3   8    5   0  x3b
+seg x3b  9    0   0  DEAD
+seg x4   9    6   0  x4b
+seg x4b  9    0   0  DEAD
+seg x5   8    0  -5  x5b
+seg x5b  9    0   0  DEAD
+seg x6   9   -6   0  x6b
+seg x6b  9    0   0  DEAD
+
+crosswind a4   L
+crosswind c2   R
+crosswind c3   L
+crosswind d7   R
+
+ring a3   6   -70    0
+ring b3   7    70  -30
+ring c2   8     0  -50
+ring c6   6   -60   40
+ring d3   8    60    0
+ring s2   7     0  -50
+item a2  6  tape   40   0
+item b2  8  wind  -40   0
+ring b7   6     0    0
+item c3  8  tape    0   0
+ring c5   6     0   50
+item d2  6  map     0   0
+item d5  8  tape  -40   0
+ring s1   6     0    0
+# ======================================================================
+
+# 板（道に沿って 5〜7 マスおき。上と横棒は、下へよけるのに時間がかかるので少なめ。
+#    分かれ道のある seg の最後の 7 マスには置かない）
+block a1   3  left
+block a1   9  right
+block a1   16 left
+block a2   3  top
+block a2   9  left
+block a3   3  right
+block a3   8  bottom
+block a4   3  bottom
+block b1   3  top
+block b1   8  bottom
+block b2   3  bottom
+block b3   3  vbar
+block b3   9  left
+block b4   3  bottom
+block b5   3  top
+block b7   3  right
+block b7   9  bottom
+block b8   3  hbar
+block b8   9  right
+block b9   3  bottom
+block c1   3  vbar
+block c1   8  right
+block c2   3  vbar
+block c3   3  bottom
+block c3   10 vbar
+block c4   3  right
+block c5   3  vbar
+block c5   8  right
+block c6   3  hbar
+block c7   3  left
+block d1   3  vbar
+block d1   9  left
+block d2   3  hbar
+block d3   3  left
+block d4   3  vbar
+block d5   3  right
+block d6   3  bottom
+block d6   10 right
+block d7   3  right
+block d7   9  vbar
+block d7   16 left
+block d7   21 top
+block s1   3  hbar
+block s2   3  left
+block s2   9  bottom
+block s3   3  left
+block s3   10 right
+block x1   3  vbar
+block x1b  3  bottom
+block x2   3  right
+block x2b  3  vbar
+block x3   3  top
+block x3b  3  bottom
+block x4   3  top
+block x4b  3  left
+block x5   3  left
+block x5b  3  bottom
+block x6   3  right
+block x6   8  bottom
+block x6b  3  left
+# 長さを変えたときに足した板
+block c2   9  bottom
+block c2   15 bottom
+block c6   9  right
+block d2   9  right
+block d5   9  left
+block d5   15 bottom
+
+stage 4 "SKY MAZE" "FINAL FLIGHT" speed 11
+seg a1   19   0   0  a2
+seg a2   9   -8  -4  a3
+seg a3   10   8   4  a4      R  x1  death
+seg a4   11   0   0  a5      U  s1  secret
+seg a5   10   0   0  x2      L  b1  main
+seg b1   9   -8   0  b2
+seg b2   14   0  -6  b3
+seg b3   14   0   6  b4      D  x3  death
+seg b4   9    8   0  b5
+seg b5   10  -8   0  b6      L  x4  death
+seg b6   11   0   0  x5      R  c1  main
+seg c1   9    8   0  c2
+seg c2   12  -6   0  c3      U  x6  death
+seg c3   11   0   0  x7      U  c4  main
+seg c4   12   0  -8  c5
+seg c5   12   0   8  c6
+seg c6   11   6   0  c7      R  s2  secret
+seg c7   11  -6   0  c8      L  x8  death
+seg c8   10   0   0  x9      D  d1  main
+seg d1   12   0   8  d2
+seg d2   12   0  -8  d3
+seg d3   16   9   0  d4
+seg d4   16  -9   0  d5      R  x10 death
+seg d5   14   0  -5  d6
+seg d6   14   0   5  d7
+seg d7   10   0   0  x11     L  e1  main
+seg e1   9   -8   0  e2
+seg e2   14   8   0  e3
+seg e3   14  -8   0  e4
+seg e4   28   0   0  GOAL
+seg s1   9    0  -8  s1b
+seg s1b  9    0   8  s1c
+seg s1c  11   0   0  b6
+seg s2   9    8   0  s2b
+seg s2b  11  -6   0  d3
+seg x1   8    6   0  x1b
+seg x1b  8    0   0  DEAD
+seg x2   8    5   0  x2b
+seg x2b  8    0   0  DEAD
+seg x3   8    0   6  x3b
+seg x3b  8    0   0  DEAD
+seg x4   8   -6   0  x4b
+seg x4b  8    0   0  DEAD
+seg x5   8   -5   0  x5b
+seg x5b  8    0   0  DEAD
+seg x6   8    0  -6  x6b
+seg x6b  8    0   0  DEAD
+seg x7   8    0   5  x7b
+seg x7b  8    0   0  DEAD
+seg x8   8   -6   0  x8b
+seg x8b  8    0   0  DEAD
+seg x9   8    0  -5  x9b
+seg x9b  8    0   0  DEAD
+seg x10  8    6   0  x10b
+seg x10b 8    0   0  DEAD
+seg x11  8    5   0  x11b
+seg x11b 8    0   0  DEAD
+
+crosswind b2   R
+crosswind d3   L
+crosswind d4   L
+crosswind e4   R
+
+ring a2   6   -50  -40
+ring b2   7    60    0
+ring b6   6   -70    0
+ring c5   6    70  -30
+ring d3   8   -60  -40
+ring e2   7   -60   40
+ring s1b  6    60    0
+ring s2   6   -60   30
+ring a2   4     0    0
+item b4  6  tape   40   0
+item c1  6  wind    0   0
+ring c4   4     0  -40
+item c6  6  map     0   0
+ring d2   6     0  -40
+item d5  6  tape    0   0
+item e3  8  tape    0   0
+item s1c 6  tape    0   0
+ring s2b  6     0    0
+# 板（道に沿って 5〜7 マスおき。上と横棒は、下へよけるのに時間がかかるので少なめ。
+#    分かれ道のある seg の最後の 7 マスには置かない）
+block a1   3  bottom
+block a1   8  right
+block a1   14 left
+block a4   3  left
+block b1   3  hbar
+block b2   3  right
+block b2   10 vbar
+block b3   3  left
+block b4   3  vbar
+block b6   3  bottom
+block c1   3  right
+block c2   3  vbar
+block c3   3  bottom
+block c4   9  hbar
+block c5   3  bottom
+block c6   3  vbar
+block c7   3  top
+block d1   3  left
+block d1   9  right
+block d2   3  left
+block d3   3  bottom
+block d3   10 vbar
+block d4   3  bottom
+block d5   3  right
+block d5   9  vbar
+block d6   3  hbar
+block d6   8  vbar
+block e1   3  vbar
+block e2   3  left
+block e3   3  left
+block e4   3  left
+block e4   8  right
+block e4   14 bottom
+block e4   20 right
+block e4   25 left
+block s1   3  right
+block s1b  3  left
+block s1c  3  top
+block s1c  9  left
+block s2   3  right
+block s2b  3  right
+block s2b  9  left
+block x1   3  hbar
+block x1b  3  right
+block x2   3  right
+block x2b  3  hbar
+block x3   3  left
+block x3b  3  vbar
+block x4   3  right
+block x4b  3  right
+block x5   3  vbar
+block x5b  3  vbar
+block x6   3  left
+block x6b  3  vbar
+block x7   3  vbar
+block x7b  3  bottom
+block x8   3  right
+block x8b  3  left
+block x9   3  left
+block x9b  3  right
+block x10  3  bottom
+block x10b 3  vbar
+block x11  3  bottom
+block x11b 3  right
+# 長さを変えたときに足した板
+block c4   3  left
+block c5   9  left
+block d2   9  bottom
+block e2   9  right
+block e3   9  left
