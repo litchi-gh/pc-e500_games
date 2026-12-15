@@ -381,6 +381,12 @@ pad_game1:
         OR    (pad_now),PAD_RIGHT
 pad_game2:
         MV    (KOL),0
+        PUSHU X                 ; PokePicoI/F のコントローラを足す（pico.inc は A、I、X を使う）
+        PUSHU I
+        CALL  pico_pad
+        POPU  I
+        POPU  X
+        OR    (pad_now),A
         MV    A,(pad_old)       ; 新しく押されたもの = 今 かつ 前でない
         XOR   A,$FF
         AND   A,(pad_now)

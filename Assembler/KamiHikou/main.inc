@@ -2,6 +2,7 @@
 
 ; ---- 始める: 内部 RAM の退避、BP = 0 ----
 setup:  CALL  game_start
+        CALL  pico_init         ; PokePicoI/F のコントローラ（なければ本体のキーだけ）
         MV    A,($EC)
         MV    [save_bp],A
         MV    ($EC),0
@@ -163,7 +164,7 @@ fly_end2:
 
 ; ---- キーを読む: pad_read に、テンキーの 4（左）と 6（右）を足す ----
 pad_game:
-        CALL  pad_read
+        CALL  pico_read
         MV    (KOL),$20         ; KO5: 4 は KI5
         NOP
         TEST  (KI),$20
@@ -378,4 +379,5 @@ title_g: INCBIN "title_g.bin"
 
         INCLUDE "game.inc"
         INCLUDE "pad.inc"
+        INCLUDE "pad_pico.inc"
         INCLUDE "random.inc"

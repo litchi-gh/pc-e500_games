@@ -10,11 +10,14 @@
 | SPACE | ゲームオーバーから、もう一度 |
 | ON/BRK | BASIC に戻る |
 
+PokePicoI/F につないだコントローラでも遊べます。十字キー（左スティック）で動き、A でもう一度、Xbox（PS）ボタンで BASIC に戻ります。つないでいなければ、本体のキーだけで動きます。
+
 | ファイル | 内容 |
 |---|---|
 | [starcatch.asm](starcatch.asm) | プログラム（`BE000h` から） |
 | `starcatch.lcd` | 背景 |
 | `face.spr`、`star.spr`、`enemy.spr` | 顔（2 コマ）、星（4 コマ）、敵 |
+| [pico.inc](pico.inc)、[pad_pico.inc](pad_pico.inc) | PokePicoI/F につないだコントローラを読む（`pad.inc` と同じビット）。つないでいなければ何もしない |
 | [starcatch.e500test.json](starcatch.e500test.json) | テスト |
 
 ## 見どころ

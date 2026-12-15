@@ -1,5 +1,6 @@
 ; スターキャッチ: テンプレートのゲームに敵と終わりを足したもの
 ; 矢印キーで顔を動かし、星を取り、敵をよける。ON/BRK で BASIC へ戻る。
+; PokePicoI/F につないだコントローラでも遊べる（pad_pico.inc）。
 ; 絵: starcatch.lcd（背景）、face.spr（顔、2 コマ）、star.spr（星、4 コマ）、enemy.spr（敵）。ドットエディタで描き直せる。
         ORG   $BE000            ; 置くアドレス。BFBFF までに収める
         INCLUDE "hardware.inc"
@@ -17,6 +18,7 @@ enemy_y EQU   $09
 STEP    EQU   2                 ; 1 回に動くドット数
 
 start:  CALL  game_start
+        CALL  pico_init         ; PokePicoI/F のコントローラ（なければ本体のキーだけ）
         MV    X,picture         ; 背景を用意する
         CALL  screen_load
         CALL  screen_keep
@@ -29,7 +31,7 @@ begin:  MV    (face_x),116
         MV    (enemy_y),12
         CALL  new_star
 
-loop:   CALL  pad_read
+loop:   CALL  pico_read
         TEST  (pad_now),PAD_BREAK
         JPNZ  quit
         CALL  move
@@ -57,7 +59,7 @@ over:   CALL  sound_off
         MV    X,message
         CALL  text_draw
         CALL  screen_show
-over_1: CALL  pad_read
+over_1: CALL  pico_read
         TEST  (pad_now),PAD_BREAK
         JPNZ  quit
         TEST  (pad_new),PAD_A
@@ -198,6 +200,7 @@ message:
         INCLUDE "screen.inc"
         INCLUDE "sprite.inc"
         INCLUDE "pad.inc"
+        INCLUDE "pad_pico.inc"
         INCLUDE "text.inc"
         INCLUDE "random.inc"
         END

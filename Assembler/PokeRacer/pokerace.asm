@@ -10,8 +10,9 @@
 ;   hud.inc        字（自分のフォント）、計器
 ;   lcd_fast.inc   仮想画面を LCD に送る
 ;   sound.inc      曲
+;   pico.inc       PokePicoI/F につないだコントローラ
 ;   make_data.py が作るもの: フォント、タイトル、車、空、表、文字列、曲、ステージとコースとコースの図
-        ORG   $B9400            ; 置くアドレス。BFBFF までに収める
+        ORG   $B9300            ; 置くアドレス。BFBFF までに収める
         INCLUDE "hardware.inc"
 
 ; ---- 決まった数 ----
@@ -139,6 +140,7 @@ quit:   MV    A,[save_bp]
 
 ; ---- 始める: 内部 RAM の退避、BP = 0（内部 RAM を (BP+n) の速い形で使う） ----
 setup:  CALL  game_start
+        CALL  pico_init         ; PokePicoI/F のコントローラ（なければ本体のキーだけ）
         MV    A,($EC)
         MV    [save_bp],A
         MV    ($EC),0
@@ -349,5 +351,6 @@ sky7:   INCBIN "sky7.bin"
         INCLUDE "game.inc"
         INCLUDE "sprite.inc"
         INCLUDE "pad.inc"
+        INCLUDE "pico.inc"
         INCLUDE "random.inc"
         END

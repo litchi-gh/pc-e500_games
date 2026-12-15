@@ -21,6 +21,7 @@ ROCKS   EQU   4
 PX_REG  EQU   $ED
 
 start:  CALL  game_start
+        CALL  pico_init         ; PokePicoI/F のコントローラ（なければ本体のキーだけ）
 title:  MV    X,picture         ; タイトル
         CALL  screen_load
         CALL  screen_keep
@@ -35,14 +36,14 @@ title:  MV    X,picture         ; タイトル
         CALL  screen_show
 title_1:
         CALL  random            ; 押されるまでの時間で、並びを変える
-        CALL  pad_read
+        CALL  pico_read
         TEST  (pad_now),PAD_BREAK
         JPNZ  quit
         TEST  (pad_new),PAD_A
         JRZ   title_1
 
         CALL  init
-loop:   CALL  pad_read
+loop:   CALL  pico_read
         TEST  (pad_now),PAD_BREAK
         JPNZ  quit
         CALL  move
@@ -71,7 +72,7 @@ over:   CALL  sound_off
         MV    X,ending
         CALL  text_draw
         CALL  screen_show
-over_1: CALL  pad_read
+over_1: CALL  pico_read
         TEST  (pad_now),PAD_BREAK
         JPNZ  quit
         TEST  (pad_new),PAD_A
@@ -291,6 +292,7 @@ shot:   INCBIN "shot.spr"
         INCLUDE "screen.inc"
         INCLUDE "sprite.inc"
         INCLUDE "pad.inc"
+        INCLUDE "pad_pico.inc"
         INCLUDE "text.inc"
         INCLUDE "random.inc"
 finish:
