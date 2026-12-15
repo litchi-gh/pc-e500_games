@@ -3,16 +3,18 @@
 ;           CALL  pico_init         ; 始めに 1 回。PokePicoI/F に聞き、答えがなければ以後は聞かない
 ;   loop:   CALL  pico_pad          ; A = 押しているボタン（PICO_LEFT など。pad.inc の PAD_ と同じビット）
 ;
-; 11 ピンでデバイスコード 50h を送り、ボタンの状態を 4 バイトで受け取る。割り込みを
+; 11 ピンで、XOUT を Low のまま BUSY を High にし、データ線に 0101、1010、0000 を
+; 順に出してから BUSY を Low にする（PokePicoI/F の決まった聞き方）。ボタンの状態を
+; 4 バイトで受け取る。デバイスコードを送らないので、ブザーは鳴らない。割り込みを
 ; 止めたままでよい。PokePicoI/F は、キー入力が有効で CE-140F モードのときだけ答える。
 ; つないでいない、または答えないときは、約 25 ms 待って諦め、以後は A = 0 をすぐ返す。
-; 途中で抜いたときも、1 回諦めたら以後は聞かない。1 回聞くのに 2 ms ほどかかる。
+; 途中で抜いたときも、1 回諦めたら以後は聞かない。1 回聞くのに 1 ms ほどかかる。
 ;
 ; ボタン（Xbox の位置。PlayStation は × = A、○ = B、□ = X、△ = Y）:
 ;   十字キー、左スティック → 上下左右   A → PICO_A   B → PICO_B   X、Y → PICO_C
 ;   Xbox（PS）ボタン、ON/BRK に割り当てたキー → PICO_BREAK
 ;
-; XOUT はブザーと同じ線なので、聞いている間は音が止まる。終われば戻す。
+; XOUT はブザーと同じ線なので、鳴っている音は聞いている間だけ止める。終われば戻す。
 ; 内部 RAM は使わない（A、I、X を使う）。
 
 PICO_LEFT       EQU $01
@@ -30,7 +32,10 @@ PICO_EIL        EQU $F5         ; E ポートの入力（ACK はビット 7）
 PICO_EIH        EQU $F6         ; E ポートの入力（返事は上位 4 ビット）
 PICO_SCR        EQU $FD         ; システム制御（XOUT とブザーはビット 4〜6）
 
-PICO_CODE       EQU $50         ; ボタンを聞くデバイスコード
+PICO_ASK1       EQU $05         ; 聞くときにデータ線に出す並び
+PICO_ASK2       EQU $0A
+PICO_MARK       EQU $A0         ; 返事の 1 バイト目の上位 4 ビット
+PICO_HOLD       EQU 80          ; 1 つの並びを出しておく長さ（WAIT、約 0.1 ms）
 PICO_WAITN      EQU $0600       ; ACK を待つ回数（約 25 ms）
 
 pico_on:        DB  0           ; 1: PokePicoI/F が答えている
@@ -102,42 +107,28 @@ pico_pad10:
         MV    [pico_bits],A
         RET
 
-; コード 50h を送り、返事 4 バイトを pico_ans に受ける。C = 1: 答えがない
+; 黙って聞き、返事 4 バイトを pico_ans に受ける。C = 1: 答えがない
 pico_ask:
         MV    A,(PICO_SCR)
         MV    [pico_was],A
-        AND   (PICO_EOH),$F0    ; データ線を Low に
-        OR    (PICO_EOH),$04    ; DOUT を High（コードとして受けてもらう）
-        AND   (PICO_SCR),$8F
-        OR    (PICO_SCR),$10    ; XOUT を High
-        MV    I,1200            ; 約 1.5 ms（1 ms 続いた XOUT をコードの始まりとみる）
+        AND   (PICO_SCR),$8F    ; XOUT を Low（鳴っている音を止める）
+        MV    A,(PICO_EOH)
+        AND   A,$F0
+        OR    A,PICO_ASK1
+        MV    (PICO_EOH),A      ; データ線に 0101
+        OR    (PICO_EOL),$40    ; BUSY を High
+        MV    I,PICO_HOLD
         WAIT
-        MV    A,PICO_CODE
-        MV    [pico_val],A
-        MV    A,8
-        MV    [pico_cnt],A
-pico_ask1:
-        MV    A,[pico_val]      ; 下位のビットから
-        ROR   A
-        MV    [pico_val],A
-        JRC   pico_ask2
-        AND   (PICO_EOH),$FB
-        JR    pico_ask3
-pico_ask2:
-        OR    (PICO_EOH),$04
-pico_ask3:
-        CALL  pico_high
-        JRC   pico_fail
-        OR    (PICO_EOL),$40    ; BUSY
-        CALL  pico_low
-        JRC   pico_fail
-        AND   (PICO_EOL),$BF
-        MV    A,[pico_cnt]
-        DEC   A
-        MV    [pico_cnt],A
-        JRNZ  pico_ask1
+        MV    A,(PICO_EOH)
+        AND   A,$F0
+        OR    A,PICO_ASK2
+        MV    (PICO_EOH),A      ; 1010（4 本を 1 回で変える）
+        MV    I,PICO_HOLD
+        WAIT
         AND   (PICO_EOH),$F0    ; データ線を返事のために放す
-        AND   (PICO_SCR),$8F    ; XOUT を Low: コードの終わり
+        MV    I,PICO_HOLD
+        WAIT
+        AND   (PICO_EOL),$BF    ; BUSY を Low: 聞き終わり
         MV    X,pico_ans
         MV    A,4
         MV    [pico_cnt],A
@@ -156,12 +147,17 @@ pico_ask4:
         MV    [pico_cnt],A
         JRNZ  pico_ask4
         CALL  pico_sound
+        MV    A,[pico_ans]
+        AND   A,$F0
+        CMP   A,PICO_MARK       ; PokePicoI/F の返事か
+        JRNZ  pico_fail1
         RC
         RET
 pico_fail:
         AND   (PICO_EOL),$BF
         AND   (PICO_EOH),$F0
         CALL  pico_sound
+pico_fail1:
         SC
         RET
 

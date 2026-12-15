@@ -14,7 +14,7 @@
 |---|---|
 | 機種 | PC-E500 シリーズ（PC-E500、PC-E500S、PC-E650 など） |
 | RAM | 32 KB 以上。機械語エリアを 23,552 バイト（5C00h）使い、BASIC には約 5 KB 残ります |
-| ファイル | `KAMIHIKO.BIN`（23,131 バイト、`BA000h`〜`BFA5Ah`）。`e500 bin kamihikou.asm` で作ります |
+| ファイル | `KAMIHIKO.BIN`（23,098 バイト、`BA000h`〜`BFA39h`）。`e500 bin kamihikou.asm` で作ります |
 
 ### 実機で動かす
 
@@ -65,8 +65,6 @@ e500 bin kamihikou.asm                                                  # 実機
 | SPACE | 上昇する。離すと滑空して、ゆっくり下がる。タイトル、難易度の画面では始める |
 | 4 / 6（難易度の画面） | EASY、NORMAL、HARD を選ぶ |
 | ON/BRK | やめて BASIC に戻る |
-
-PokePicoI/F につないだコントローラでも遊べます。十字キー（左スティック）の左右が 4 / 6、A が SPACE、Xbox（PS）ボタンが ON/BRK です。つないでいなければ、本体のキーだけで動きます。
 
 前へは自動で進みます。紙飛行機は画面の真ん中の下に描かれ、動くとまわりのトンネルが動きます。
 
@@ -288,7 +286,7 @@ block a3 10 left                              ; 左半分をふさぐ板
 | [draw.inc](draw.inc) | 点、線、四角、かけ算 |
 | [hud.inc](hud.inc) | 字、計器、知らせ |
 | [lcd_fast.inc](lcd_fast.inc) | 仮想画面を LCD に送る |
-| [pico.inc](pico.inc)、[pad_pico.inc](pad_pico.inc) | PokePicoI/F につないだコントローラを読む（`pad.inc` と同じビット）。つないでいなければ何もしない |
+| [pico.inc](pico.inc)、[pad_pico.inc](pad_pico.inc) | 11 ピンにつないだ機器からコントローラのボタンを読む（`pad.inc` と同じビット）。答えがなければ何もしない |
 | [sound.inc](sound.inc) | タイマを数える、なめらかに高さが変わる音、曲 |
 | [make_data.py](make_data.py) | 下のデータを作る（`python make_data.py`） |
 | [make_docs.py](make_docs.py) | この README のコースの地図（`screens/map1.png`〜`map4.png`）を maps.txt から作る（`python make_docs.py`） |

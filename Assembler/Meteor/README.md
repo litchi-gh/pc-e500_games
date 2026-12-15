@@ -12,8 +12,6 @@
 | SPACE | 始める、撃つ（1 発ずつ） |
 | ON/BRK | BASIC に戻る |
 
-PokePicoI/F につないだコントローラでも遊べます。十字キー（左スティック）の上下で動き、A で始める、撃つ、Xbox（PS）ボタンで BASIC に戻ります。つないでいなければ、本体のキーだけで動きます。
-
 16 点ごとに速くなります。当たった直後はしばらく点滅し、その間は当たりません。
 
 | ファイル | 内容 |
@@ -21,7 +19,7 @@ PokePicoI/F につないだコントローラでも遊べます。十字キー�
 | [meteor.asm](meteor.asm) | プログラム（`BD800h` から） |
 | `meteor.lcd` | 背景 |
 | `ship.spr`、`rock.spr`、`shot.spr` | 自機（2 コマ）、隕石（4 コマ）、弾 |
-| [pico.inc](pico.inc)、[pad_pico.inc](pad_pico.inc) | PokePicoI/F につないだコントローラを読む（`pad.inc` と同じビット）。つないでいなければ何もしない |
+| [pico.inc](pico.inc)、[pad_pico.inc](pad_pico.inc) | 11 ピンにつないだ機器からコントローラのボタンを読む（`pad.inc` と同じビット）。答えがなければ何もしない |
 | [meteor.e500test.json](meteor.e500test.json) | テスト |
 
 実機では、機械語エリアを 2400h バイト確保します（「BIN を作成」の出力に行が出ます）。

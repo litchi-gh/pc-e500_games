@@ -22,7 +22,7 @@ flowchart LR
 ```text
 PASS pixel reference + gameplay tests
 PASS 120 physical-key drop cycles, 4 game-over retries
-PASS 124537 checks; ROM LOAD M/CALL/exit/re-entry, silence, all 7680 pixels, gameplay
+PASS 126787 checks; ROM LOAD M/CALL/exit/re-entry, silence, all 7680 pixels, gameplay
 ```
 
 チェックの数には、RAM の各バイトや参照画像の境界の確認も含みます。
