@@ -56,6 +56,7 @@ CALL &HBD000
 | [ninebox.asm](ninebox.asm) | ゲーム本体と数字のパターン |
 | `tiles.inc` | ブロックを置く場所の表（フレームバッファのバイトとビット） |
 | `assets/*.lcd` | 画面の絵（タイトル、ゲーム、一時停止、終わり）。VS Code で開いて描き直せる |
+| [pico.inc](pico.inc) | 11 ピンにつないだ機器からコントローラのボタンを読む（`pad.inc` と同じビット）。答えがなければ何もしない |
 | [ninebox.e500test.json](ninebox.e500test.json) | テスト エクスプローラーのテスト |
 | `test.ps1`、`test_runner.cpp` | 細かい検証（[TESTING.md](TESTING.md)） |
 | `NINEBOX.BIN` | 「PC-E500: BIN を作成」で作る、`LOAD M` 用のファイル |

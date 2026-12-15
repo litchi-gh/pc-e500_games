@@ -79,6 +79,7 @@ start:
         MV A,($FD)
         MV [saved_scr],A
         AND ($FD),$8F        ; silence ROM key-click/XOUT immediately
+        CALL pico_init       ; a controller on PokePicoI/F (pico.inc); none: the keys only
         MV I,144
         MVL ($20),[zeroes]
         MV (rng),$A7
@@ -582,6 +583,11 @@ poll_io:
         TEST ($FC),1
         JRZ poll_keys
         AND ($FC),$FE
+        PUSHU X
+        PUSHU I
+        CALL pico_pad        ; the controller once a tick (64 Hz), kept in pico_bits
+        POPU I
+        POPU X
         CMP (tick_pending),255
         JRZ poll_keys
         INC (tick_pending)
@@ -654,6 +660,36 @@ key_quit:
 key_finish:
         MV ($F0),0
         AND ($F1),$F0
+        ; The controller: up/down move, left turns right (as the left arrow), right
+        ; drops fast, A drops, B turns right, X/Y turn left, Xbox (PS) quits.
+        TEST [pico_bits],PICO_UP
+        JRZ pico_k1
+        OR (key_now),UPKEY
+pico_k1:
+        TEST [pico_bits],PICO_DOWN
+        JRZ pico_k2
+        OR (key_now),DOWNKEY
+pico_k2:
+        TEST [pico_bits],PICO_LEFT+PICO_B
+        JRZ pico_k3
+        OR (key_now),CWKEY
+pico_k3:
+        TEST [pico_bits],PICO_RIGHT
+        JRZ pico_k4
+        OR (key_now),SOFTKEY
+pico_k4:
+        TEST [pico_bits],PICO_A
+        JRZ pico_k5
+        OR (key_now),DROPKEY
+pico_k5:
+        TEST [pico_bits],PICO_C
+        JRZ pico_k6
+        OR (key_now),CCWKEY
+pico_k6:
+        TEST [pico_bits],PICO_BREAK
+        JRZ pico_k7
+        MV (quit_flag),1
+pico_k7:
         MV A,(key_prev)
         XOR A,255
         AND A,(key_now)
@@ -1061,5 +1097,6 @@ saved_scratch: DS 208,0
 board: DS 162,0
 framebuffer0: DS 512,0
 framebuffer1: DS 512,0
+        INCLUDE "pico.inc"   ; after code_end: it writes its own variables
 image_end:
         END

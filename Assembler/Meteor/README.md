@@ -19,6 +19,7 @@
 | [meteor.asm](meteor.asm) | プログラム（`BD800h` から） |
 | `meteor.lcd` | 背景 |
 | `ship.spr`、`rock.spr`、`shot.spr` | 自機（2 コマ）、隕石（4 コマ）、弾 |
+| [pico.inc](pico.inc)、[pad_pico.inc](pad_pico.inc) | 11 ピンにつないだ機器からコントローラのボタンを読む（`pad.inc` と同じビット）。答えがなければ何もしない |
 | [meteor.e500test.json](meteor.e500test.json) | テスト |
 
 実機では、機械語エリアを 2400h バイト確保します（「BIN を作成」の出力に行が出ます）。

@@ -13,16 +13,16 @@
 | | |
 |---|---|
 | 機種 | PC-E500 シリーズ（PC-E500、PC-E500S、PC-E650 など） |
-| RAM | 32 KB 以上。機械語エリアを 26,624 バイト（6800h）使い、BASIC には約 2 KB 残ります（エミュレータで `FRE 0` が 1976） |
-| ファイル | [POKERACE.BIN](POKERACE.BIN)（26,469 バイト、`B9400h`〜`BFB64h`） |
+| RAM | 32 KB 以上。機械語エリアを 26,880 バイト（6900h）使い、BASIC には約 1.7 KB 残ります（エミュレータで `FRE 0` が 1720） |
+| ファイル | [POKERACE.BIN](POKERACE.BIN)（26,814 バイト、`B9300h`〜`BFBBDh`） |
 
 ### 実機で動かす
 
 1. POKERACE.BIN を、CE-140F（互換機の SD カードなど）のディスクに入れます。下の `X:` はそのドライブです。RAM カードなどに入れたときは、`E:` などに読み替えます。
-2. 機械語エリアを確保します（最初の 1 回だけ）。RUN モードで次を打ちます。BASIC のプログラムは 2 KB ほどしか残らないので、要るものは先に `SAVE` しておきます。
+2. 機械語エリアを確保します（最初の 1 回だけ）。RUN モードで次を打ちます。BASIC のプログラムは 1.7 KB ほどしか残らないので、要るものは先に `SAVE` しておきます。前の版（`B9400h` から、6800h）のためにエリアを確保してあるときも、打ち直します。
 
    ```text
-   POKE &HBFE03,&H1A,&HFD,&H0B,&H00,&H68,&H00:CALL &HFFFD8
+   POKE &HBFE03,&H1A,&HFD,&H0B,&H00,&H69,&H00:CALL &HFFFD8
    ```
 
    メインメニューになります（正常です）。BASIC キーで戻ります。
@@ -30,10 +30,10 @@
 
    ```text
    LOAD M "X:POKERACE.BIN"
-   CALL &HB9400
+   CALL &HB9300
    ```
 
-   次からは `CALL &HB9400` だけで動きます。BASIC のプログラムから動かすときは、`LOAD M` と `CALL` を別の行に書きます。
+   次からは `CALL &HB9300` だけで動きます。BASIC のプログラムから動かすときは、`LOAD M` と `CALL` を別の行に書きます。
 
 機械語エリアを BASIC に返すときは、次を打って BASIC キーで戻ります。中身とランキングは消えます。ほかの機械語を入れているときは打たないでください。
 
@@ -54,7 +54,7 @@ VS Code に拡張機能「PC-E500 開発ツール」を入れて、このフォ�
 
 ```text
 e500 run pokerace.asm --ram 32 --seconds 5 --png title.png   # 5 秒動かして画面を撮る
-e500 test . --ram 32                                         # テスト（28 件）
+e500 test . --ram 32                                         # テスト（31 件）
 e500 bin pokerace.asm                                        # 実機用の POKERACE.BIN を作る
 ```
 
@@ -66,8 +66,9 @@ e500 bin pokerace.asm                                        # 実機用の POKE
 | ◀ ▶（4 6） | ハンドル（速いほどよく曲がる）。車や字を選ぶ |
 | ▼ | ブレーキ（後ろのランプがつく）。アクセルは自動で、▼ も SPACE も押していない間は速くなります |
 
-矢印とテンキーの 4、6 は、どちらを使っても同じです。
 | ON/BRK | やめて BASIC に戻る |
+
+矢印とテンキーの 4、6 は、どちらを使っても同じです。
 
 ## 遊び方
 
@@ -166,6 +167,7 @@ e500 bin pokerace.asm                                        # 実機用の POKE
 | [hud.inc](hud.inc) | 字（自分のフォント）、数を字にする、計器 |
 | [lcd_fast.inc](lcd_fast.inc) | 仮想画面を LCD に送る |
 | [sound.inc](sound.inc) | ブザーで曲を鳴らす（タイトル、ステージの始まり、クリアなど） |
+| [pico.inc](pico.inc) | 11 ピンにつないだ機器からコントローラのボタンを読む（`pad.inc` と同じビット）。答えがなければ何もしない |
 | [make_data.py](make_data.py) | 下のデータを作る（`python make_data.py`） |
 | [make_docs.py](make_docs.py) | この README のアイテムと車の絵を、ゲームのデータから作る（`python make_docs.py`） |
 | `font_s.bin`、`font_b.bin`、`font_m.bin` | 字（小 5 × 7、大 9 × 14 の斜体、計器の数字 7 × 11 の斜体） |
@@ -175,7 +177,7 @@ e500 bin pokerace.asm                                        # 実機用の POKE
 | `sky0〜7.bin` | ステージごとの空 |
 | [stages.inc](stages.inc) | ステージの表、コース、コースの図（進み具合の段ごとの位置） |
 | [road.inc](road.inc)、[text.inc](text.inc)、[sound_data.inc](sound_data.inc) | 道の表、文字列と計器の札、曲 |
-| [pokerace.e500test.json](pokerace.e500test.json) | テスト（28 件） |
+| [pokerace.e500test.json](pokerace.e500test.json) | テスト（31 件） |
 
 ### コースと現在地
 
@@ -242,6 +244,7 @@ LCD コントローラは 1 バイト受け取るとしばらく BUSY になり�
 
 | 日付 | 内容 |
 |---|---|
+| 2026-12-15 | 置く場所を `B9300h` からにした（機械語エリア 6900h） |
 | 2026-11-27 | テンキーの 4、6 でもハンドルを切れるようにした（矢印と併用）。SPACE でもブレーキが効くようにした |
 | 2026-11-27 | 実機で ON/BRK を押してもやめられなかったのを直した（ON/BRK を CPU の ON ピンから読む） |
 | 2026-11-27 | 実機（PC-E650）で画面が崩れたのを直した（LCD へ続けて書くとき、1 バイトに 14 サイクル以上かける） |

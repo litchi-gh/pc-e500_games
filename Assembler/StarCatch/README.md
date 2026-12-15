@@ -15,6 +15,7 @@
 | [starcatch.asm](starcatch.asm) | プログラム（`BE000h` から） |
 | `starcatch.lcd` | 背景 |
 | `face.spr`、`star.spr`、`enemy.spr` | 顔（2 コマ）、星（4 コマ）、敵 |
+| [pico.inc](pico.inc)、[pad_pico.inc](pad_pico.inc) | 11 ピンにつないだ機器からコントローラのボタンを読む（`pad.inc` と同じビット）。答えがなければ何もしない |
 | [starcatch.e500test.json](starcatch.e500test.json) | テスト |
 
 ## 見どころ

@@ -17,12 +17,12 @@ flowchart LR
 - ROM: `PC-E500(7.2).ROM`、内蔵 RAM 32 KB、RAM カードなし
 - `X:` は、このフォルダを読み取り専用で割り当てる
 
-## 結果（2026-11-25）
+## 結果（2026-12-15）
 
 ```text
 PASS pixel reference + gameplay tests
-PASS 120 physical-key drop cycles, 5 game-over retries
-PASS 122667 checks; ROM LOAD M/CALL/exit/re-entry, silence, all 7680 pixels, gameplay
+PASS 120 physical-key drop cycles, 4 game-over retries
+PASS 126787 checks; ROM LOAD M/CALL/exit/re-entry, silence, all 7680 pixels, gameplay
 ```
 
 チェックの数には、RAM の各バイトや参照画像の境界の確認も含みます。
