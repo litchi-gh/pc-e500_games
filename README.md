@@ -18,6 +18,7 @@ SHARP PC-E500 シリーズ（PC-E500、PC-E500S、PC-E650 など）で動くゲ�
 
 | 画面 | ゲーム | 内容 |
 |---|---|---|
+| <img src="BASIC/LuminaSaga/screens/battle.png" alt="LUMINA SAGA" width="480"> | [LUMINA SAGA](BASIC/LuminaSaga/README.md) | BASIC だけで作った RPG<br>68 画面の世界、仲間 3 人、ボス 7 体、記録<br>RAM 64 KB 以上 |
 | <img src="images/starrun.png" alt="スターランナー" width="480"> | [スターランナー](BASIC/StarRunner/README.md) | 流れてくる隕石をよけながら進む |
 | <img src="images/highlow.png" alt="数当て" width="480"> | [数当て](BASIC/HighLow/README.md) | 1〜100 の数を当てる |
 | <img src="images/reflex.png" alt="反応速度" width="480"> | [反応速度](BASIC/Reflex/README.md) | 音が鳴ったら、すぐに SPACE を押す |

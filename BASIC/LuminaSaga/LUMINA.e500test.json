@@ -1,0 +1,19 @@
+{
+  "program": "LUMINA.BAS",
+  "tests": [
+    { "name": "レベル 1 の次に要る経験値", "call": 1940, "variables": { "L": 1 }, "expect": { "variables": { "V": 7 } } },
+    { "name": "レベル 10 の次に要る経験値", "call": 1940, "variables": { "L": 10 }, "expect": { "variables": { "V": 1562 } } },
+    { "name": "かけらが足りないと結界は残る", "call": 1070, "basic": "DIM EK(9),EP(9),EA(9):EK(1)=10:EA(1)=1:EP(1)=2:M$=\"......\"",
+      "variables": { "I": 1, "R": 0 }, "expect": { "variables": { "M$": "..@..." } } },
+    { "name": "かけらがあると結界は消える", "call": 1070, "basic": "DIM EK(9),EP(9),EA(9):EK(1)=10:EA(1)=1:EP(1)=2:M$=\"......\"",
+      "variables": { "I": 1, "R": 1 }, "expect": { "variables": { "M$": "......" } } },
+    { "name": "はじめから: 村に立つ", "maxCycles": 2304000, "keys": ["wait:13", "ENTER", "ENTER", "ENTER", "ENTER", "wait:3"],
+      "expect": { "state": "running", "screen": "ﾎｼﾐﾑﾗ", "variables": { "S": 34, "X": 8, "Y": 2 } } },
+    { "name": "左右の矢印キーで歩く", "maxCycles": 768000, "keys": ["wait:13", "ENTER", "ENTER", "ENTER", "ENTER", "wait:3", "LEFT", "LEFT", "LEFT", "LEFT", "LEFT", "wait:3"],
+      "expect": { "state": "running", "screen": "ﾙﾐﾅﾍｲｹﾞﾝ", "variables": { "S": 24, "X": 6, "Y": 1 } } },
+    { "name": "E: に記録して続きから始める", "basic": "INIT \"E:2K\"\nRUN", "maxCycles": 768000,
+      "keys": ["wait:13", "ENTER", "ENTER", "ENTER", "ENTER", "wait:3", "LEFT", "LEFT", "LEFT", "LEFT", "LEFT", "wait:3", "SPACE", "LEFT", "ENTER", "wait:5", "ENTER", "wait:2",
+               "ON/BRK", "wait:1", "R", "U", "N", "ENTER", "wait:13", "RIGHT", "ENTER", "wait:5"],
+      "expect": { "state": "running", "screen": "ﾙﾐﾅﾍｲｹﾞﾝ", "variables": { "S": 24, "Z": 60 } } }
+  ]
+}
